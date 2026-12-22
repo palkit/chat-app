@@ -1,42 +1,23 @@
-import { useEffect } from "react";
-import { useAuthStore } from "../store/useAuthStore";
+import { useEffect, useState } from "react";
 import { useChatStore } from "../store/useChatStore";
-
 import Sidebar from "../components/Sidebar";
 import NoChatSelected from "../components/NoChatSelected";
 import ChatContainer from "../components/ChatContainer";
+import NewChatModal from "../components/NewChatModal";
 
 const HomePage = () => {
-  const { selectedUser, receiveMessage, reset, getUsers } = useChatStore();
-  const socket = useAuthStore(state => state.socket);
-  useEffect(() => {
-    if (!socket) return;
-    socket.on("newMessage", receiveMessage);
-    const onConnect = () => {
-      void getUsers();
-      const id = useChatStore.getState().selectedUser?._id;
-      if (id) void useChatStore.getState().getMessages(id);
-    };
-    socket.on("connect", onConnect);
-    return () => {
-      socket.off("newMessage", receiveMessage);
-      socket.off("connect", onConnect);
-    };
-  }, [socket, receiveMessage, getUsers]);
-  useEffect(() => () => reset(), [reset]);
+  const { selectedUser, setSelectedUser } = useChatStore();
+  const [newChat, setNewChat] = useState(false);
+  useEffect(() => () => setSelectedUser(null), [setSelectedUser]);
 
   return (
-    <div className="h-screen bg-base-200">
-      <div className="flex items-center justify-center pt-20 px-4">
-        <div className="bg-base-100 rounded-lg shadow-cl w-full max-w-6xl h-[calc(100vh-8rem)]">
-          <div className="flex h-full rounded-lg overflow-hidden">
-            <Sidebar />
-
-            {!selectedUser ? <NoChatSelected /> : <ChatContainer />}
-          </div>
-        </div>
+    <main className="workspace-page">
+      <div className={`workspace ${selectedUser ? "has-conversation" : ""}`}>
+        <Sidebar onNewChat={() => setNewChat(true)} />
+        {selectedUser ? <ChatContainer /> : <NoChatSelected onNewChat={() => setNewChat(true)} />}
       </div>
-    </div>
+      {newChat && <NewChatModal onClose={() => setNewChat(false)} />}
+    </main>
   );
 };
 export default HomePage;

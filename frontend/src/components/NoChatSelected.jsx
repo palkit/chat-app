@@ -1,29 +1,17 @@
-import { MessageSquare } from "lucide-react";
+import { MessagesSquare, MessageSquarePlus } from "lucide-react";
+import InboxArtwork from "./InboxArtwork";
 
-const NoChatSelected = () => {
-  return (
-    <div className="w-full flex flex-1 flex-col items-center justify-center p-16 bg-base-100/50">
-      <div className="max-w-md text-center space-y-6">
-        {/* Icon Display */}
-        <div className="flex justify-center gap-4 mb-4">
-          <div className="relative">
-            <div
-              className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center
-             justify-center animate-bounce"
-            >
-              <MessageSquare className="w-8 h-8 text-primary " />
-            </div>
-          </div>
-        </div>
-
-        {/* Welcome Text */}
-        <h2 className="text-2xl font-bold">Welcome to Chatty!</h2>
-        <p className="text-base-content/60">
-          Select a conversation from the sidebar to start chatting
-        </p>
-      </div>
+const NoChatSelected = ({ onNewChat }) => (
+  <section className="empty-panel inbox-overview" aria-label="Conversation space">
+    <div className="inbox-overview-header"><MessagesSquare size={17} /> Inbox overview</div>
+    <div className="empty-content">
+      <InboxArtwork />
+      <h2>Your conversations</h2>
+      <p className="empty-description">Select a chat to continue, or start a new one.</p>
+      <button className="primary-button" onClick={onNewChat}>
+        <MessageSquarePlus size={18} /> New conversation
+      </button>
     </div>
-  );
-};
-
+  </section>
+);
 export default NoChatSelected;

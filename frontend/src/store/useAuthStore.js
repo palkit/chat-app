@@ -3,8 +3,8 @@ import { axiosInstance } from "../lib/axios.js";
 import toast from "react-hot-toast";
 import { io } from "socket.io-client";
 
-const BASE_URL = import.meta.env.BACKEND_URL ||
-  (import.meta.env.DEV ? "http://localhost:5001" : undefined);
+// In development, Vite proxies Socket.IO through the page origin.
+const BASE_URL = import.meta.env.DEV ? undefined : import.meta.env.BACKEND_URL;
 
 export const useAuthStore = create((set, get) => ({
   authUser: null,
@@ -85,7 +85,7 @@ export const useAuthStore = create((set, get) => ({
   connectSocket: () => {
     const { authUser } = get();
     if (!authUser || get().socket?.connected) return;
-    if (!BASE_URL) {
+    if (!import.meta.env.DEV && !BASE_URL) {
       console.error("BACKEND_URL is not configured");
       return;
     }

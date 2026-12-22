@@ -1,37 +1,21 @@
-import { X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
 import { useChatStore } from "../store/useChatStore";
+import PersonAvatar from "./PersonAvatar";
 
 const ChatHeader = () => {
   const { selectedUser, setSelectedUser } = useChatStore();
   const { presence } = useAuthStore();
-
+  const online = presence[selectedUser._id] ?? selectedUser.online;
   return (
-    <div className="p-2.5 border-b border-base-300">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          {/* Avatar */}
-          <div className="avatar">
-            <div className="size-10 rounded-full relative">
-              <img src={selectedUser.profilePic || "/avatar.png"} alt={selectedUser.fullName} />
-            </div>
-          </div>
-
-          {/* User info */}
-          <div>
-            <h3 className="font-medium">{selectedUser.fullName}</h3>
-            <p className="text-sm text-base-content/70">
-              {(presence[selectedUser._id] ?? selectedUser.online) ? "Online" : "Offline"}
-            </p>
-          </div>
-        </div>
-
-        {/* Close button */}
-        <button onClick={() => setSelectedUser(null)}>
-          <X />
-        </button>
+    <header className="chat-header-bar">
+      <button className="icon-button back-button" onClick={() => setSelectedUser(null)} aria-label="Back to conversations"><ArrowLeft size={20} /></button>
+      <PersonAvatar person={selectedUser} online={Boolean(online)} />
+      <div className="min-w-0">
+        <h2 className="chat-person-name">{selectedUser.fullName}</h2>
+        <p className="chat-status">{online ? "Online now" : "Offline"}</p>
       </div>
-    </div>
+    </header>
   );
 };
 export default ChatHeader;

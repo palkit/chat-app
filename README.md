@@ -4,10 +4,10 @@
 
 Run `npm ci` in each of `backend` and `frontend`. Create local `.env` files using the examples below, then run `npm run dev` in each directory.
 
-Frontend `frontend/.env`
+Frontend `frontend/.env` (optional for local development)
 
 ```env
-BACKEND_URL=http://localhost:5001
+DEV_BACKEND_URL=http://127.0.0.1:5001
 ```
 
 Backend `backend/.env`
@@ -30,6 +30,23 @@ SMTP_USER=your_sender@gmail.com
 SMTP_PASS=your_google_app_password
 SMTP_FROM=your_sender@gmail.com
 ```
+
+### Test on a phone
+
+Start both development servers with `npm run dev` in their respective directories.
+Connect the phone and computer to the same Wi-Fi network. Open
+`http://<computer-LAN-IP>:5173` on the phone using the port printed by Vite.
+On macOS, `ipconfig getifaddr en0` usually shows the Wi-Fi IP address.
+
+Vite forwards `/api` and `/socket.io` to the local backend, so the phone uses
+the same origin for login cookies and live messages. Allow incoming connections
+to the Vite port in your computer's firewall if prompted. Keep
+`NODE_ENV=development` in the backend for local HTTP cookies. Do not expose the
+development server to the public internet.
+
+If the backend uses a different port, set `DEV_BACKEND_URL` in
+`frontend/.env` and restart Vite. The production `BACKEND_URL` is used for
+the deployed Socket.IO connection.
 
 ## Separate deployment
 

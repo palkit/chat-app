@@ -2,51 +2,72 @@ import { useEffect, useState } from "react";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import SidebarSkeleton from "./skeletons/SidebarSkeleton";
-import { MessageSquarePlus, Users } from "lucide-react";
-import NewChatModal from "./NewChatModal";
+import SidebarEmpty from "./SidebarEmpty";
+import { Image, MessageSquarePlus, Search } from "lucide-react";
+import PersonAvatar from "./PersonAvatar";
 
-const Sidebar = () => {
-  const { getUsers, users, selectedUser, setSelectedUser, isUsersLoading } = useChatStore();
+const Sidebar = ({ onNewChat }) => {
+  const { getUsers, users, selectedUser, setSelectedUser, usersLoadState } = useChatStore();
   const presence = useAuthStore(state => state.presence);
-  const [newChat, setNewChat] = useState(false);
-
-  useEffect(() => { getUsers(); }, [getUsers]);
+  const myId = useAuthStore(state => state.authUser?._id);
+  const [query, setQuery] = useState("");
+  useEffect(() => { void getUsers(); }, [getUsers]);
+  const loading = usersLoadState === "idle" || usersLoadState === "loading";
+  const filtered = users.filter(user => user.fullName?.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
-    <aside className={`h-full w-full lg:w-80 shrink-0 border-r border-base-300 flex flex-col ${selectedUser ? "hidden lg:flex" : ""}`}>
-      <div className="border-b border-base-300 p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-semibold"><Users size={22} /> Chats</div>
-          <button className="btn btn-primary btn-sm" onClick={() => setNewChat(true)}><MessageSquarePlus size={18} /> New chat</button>
+    <aside className="chat-sidebar">
+      <div className="sidebar-top">
+        <div className="sidebar-heading">
+          <div>
+            <p className="eyebrow">Chatty</p>
+            <h1>Messages</h1>
+          </div>
+          <button className="compose-button" onClick={onNewChat} aria-label="New chat" title="New chat">
+            <MessageSquarePlus size={21} />
+          </button>
         </div>
+        <label className="search-field">
+          <Search size={18} />
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search conversations" aria-label="Search conversations" />
+        </label>
       </div>
-      <div className="overflow-y-auto flex-1 py-2">
-        {isUsersLoading && users.length === 0 ? <SidebarSkeleton /> : users.map(user => {
+      <div className="sidebar-list">
+        <div className="list-label"><span>Conversations</span>{!loading && usersLoadState === "ready" && <span className="list-count">{filtered.length}</span>}</div>
+        {loading ? <SidebarSkeleton /> : usersLoadState === "error" ? <SidebarEmpty kind="error" onAction={getUsers} />
+          : filtered.length === 0 ? <SidebarEmpty kind={query.trim() ? "search" : "empty"} onAction={onNewChat} />
+          : filtered.map((user, index) => {
           const online = presence[user._id] ?? user.online;
           const last = user.lastMessage;
+          const date = last?.createdAt ? new Date(last.createdAt) : null;
+          const unread = user.unreadCount || 0;
           return (
             <button key={user._id} onClick={() => setSelectedUser(user)}
-              className={`w-full p-3 flex items-center gap-3 text-left hover:bg-base-300 ${selectedUser?._id === user._id ? "bg-base-300" : ""}`}>
-              <div className="relative shrink-0">
-                <img src={user.profilePic || "/avatar.png"} alt="" className="size-12 rounded-full object-cover" />
-                <span title={online ? "Online" : "Offline"} aria-label={online ? "Online" : "Offline"}
-                  className={`absolute bottom-0 right-0 size-3 rounded-full ring-2 ring-base-100 ${online ? "bg-green-500" : "bg-zinc-400"}`} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex justify-between gap-2 items-center">
-                  <span className="font-medium truncate">{user.fullName}</span>
-                  <time className="text-xs opacity-60 shrink-0">{new Date(last.createdAt).toLocaleDateString() === new Date().toLocaleDateString()
-                    ? new Date(last.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-                    : new Date(last.createdAt).toLocaleDateString()}</time>
-                </div>
-                <p className="text-sm opacity-65 truncate">{last.text || (last.image ? "Photo" : "Message")}</p>
-              </div>
+              style={{ "--item-delay": `${Math.min(index, 5) * 35}ms` }}
+              className={`conversation-row ${selectedUser?._id === user._id ? "selected" : ""} ${unread ? "has-unread" : ""}`}>
+              <PersonAvatar person={user} online={Boolean(online)} />
+              <span className="conversation-info">
+                <span className="conversation-line">
+                  <strong>{user.fullName}</strong>
+                  {date && <time>{date.toDateString() === new Date().toDateString()
+                    ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                    : date.toLocaleDateString([], { month: "short", day: "numeric" })}</time>}
+                </span>
+                <span className="conversation-bottom">
+                  <span className="conversation-preview">
+                    {myId && last?.senderId === myId && <span className="preview-you">You · </span>}
+                    {!last?.text && last?.image && <Image size={14} aria-hidden="true" />}
+                    {last?.text || (last?.image ? "Photo" : "Message")}
+                  </span>
+                  {unread > 0 && <span key={unread} className="unread-badge" aria-label={`${unread} unread messages`}>{unread > 99 ? "99+" : unread}</span>}
+                </span>
+              </span>
             </button>
           );
         })}
-        {!isUsersLoading && users.length === 0 && <p className="text-center opacity-60 p-6">No conversations yet. Start a new chat.</p>}
+
       </div>
-      {newChat && <NewChatModal onClose={() => setNewChat(false)} />}
+
     </aside>
   );
 };

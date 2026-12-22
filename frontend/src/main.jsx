@@ -1,6 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import "./design-v2.css";
+import "./workspace-v2.css";
+import "./chat-motion.css";
 import App from "./App.jsx";
 
 import { BrowserRouter } from "react-router-dom";

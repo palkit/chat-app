@@ -15,16 +15,44 @@ export const getUsersForSidebar = async (req, res) => {
       { $group: {
         _id: { $cond: [{ $eq: ["$senderId", myId] }, "$receiverId", "$senderId"] },
         lastMessage: { $first: "$$ROOT" },
+        unreadCount: { $sum: { $cond: [
+          { $and: [{ $eq: ["$receiverId", myId] }, { $eq: [{ $type: "$readAt" }, "null"] }] }, 1, 0,
+        ] } },
       } },
       { $sort: { "lastMessage.createdAt": -1, "lastMessage._id": -1 } },
       { $lookup: { from: "users", localField: "_id", foreignField: "_id", as: "user" } },
       { $unwind: "$user" },
-      { $project: { "user._id": 1, "user.fullName": 1, "user.profilePic": 1, lastMessage: 1 } },
+      { $project: { "user._id": 1, "user.fullName": 1, "user.profilePic": 1, lastMessage: 1, unreadCount: 1 } },
     ]);
-    res.json(rows.map(({ user, lastMessage }) => ({ ...user, lastMessage, online: isUserOnline(user._id) })));
+    res.json(rows.map(({ user, lastMessage, unreadCount }) => ({ ...user, lastMessage, unreadCount, online: isUserOnline(user._id) })));
   } catch (error) {
     console.error("Error in getUsersForSidebar: ", error.message);
     res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const markMessagesRead = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { throughId } = req.body;
+    if (!mongoose.isValidObjectId(id) || !mongoose.isValidObjectId(throughId))
+      return res.status(400).json({ message: "Invalid conversation or message" });
+    const conversation = { senderId: id, receiverId: req.user._id };
+    const through = await Message.findOne({ ...conversation, _id: throughId }).select("createdAt").lean();
+    if (!through) return res.status(404).json({ message: "Message not found" });
+    const result = await Message.updateMany({
+      ...conversation,
+      readAt: { $type: "null" },
+      $or: [{ createdAt: { $lt: through.createdAt } }, { createdAt: through.createdAt, _id: { $lte: through._id } }],
+    }, { $set: { readAt: new Date() } });
+    if (result.modifiedCount) {
+      const sockets = getReceiverSocketId(req.user._id);
+      if (sockets.length) io.to(sockets).emit("messagesRead", { userId: id });
+    }
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("Error marking messages read:", error.message);
+    res.status(500).json({ message: "Could not mark messages read" });
   }
 };
 
