@@ -18,12 +18,12 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="auth-page">
+    <div className="auth-page auth-page--login">
       {/* Left Side - Form */}
       <div className="auth-form-panel">
         <div className="auth-form-content w-full max-w-md space-y-8">
           {/* Logo */}
-          <div className="text-center mb-8">
+          <div className="auth-heading text-center mb-8">
             <div className="flex flex-col items-center gap-2 group">
               <div
                 className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20
@@ -31,15 +31,15 @@ const LoginPage = () => {
               >
                 <MessageSquare className="w-6 h-6 text-primary" />
               </div>
-              <h1 className="text-2xl font-bold mt-2">Welcome Back</h1>
+              <h1 className="text-2xl font-bold mt-2">Welcome back</h1>
               <p className="text-base-content/60">Sign in to your account</p>
             </div>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="form-control">
-              <label className="label">
+          <form onSubmit={handleSubmit} className="auth-form space-y-6">
+            <div className="form-control auth-field">
+              <label className="label" htmlFor="login-email">
                 <span className="label-text font-medium">Email</span>
               </label>
               <div className="relative">
@@ -48,6 +48,9 @@ const LoginPage = () => {
                 </div>
                 <input
                   type="email"
+                  id="login-email"
+                  autoComplete="email"
+                  required
                   className={`input input-bordered w-full pl-10`}
                   placeholder="you@example.com"
                   value={formData.email}
@@ -56,8 +59,8 @@ const LoginPage = () => {
               </div>
             </div>
 
-            <div className="form-control">
-              <label className="label">
+            <div className="form-control auth-field">
+              <label className="label" htmlFor="login-password">
                 <span className="label-text font-medium">Password</span>
               </label>
               <div className="relative">
@@ -66,6 +69,9 @@ const LoginPage = () => {
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
+                  id="login-password"
+                  autoComplete="current-password"
+                  required
                   className={`input input-bordered w-full pl-10`}
                   placeholder="••••••••"
                   value={formData.password}
@@ -74,6 +80,7 @@ const LoginPage = () => {
                 <button
                   type="button"
                   className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -97,7 +104,7 @@ const LoginPage = () => {
             </button>
           </form>
 
-          <div className="text-center">
+          <div className="auth-footer text-center">
             <p className="text-base-content/60">
               Don&apos;t have an account?{" "}
               <Link to="/signup" className="link link-primary">

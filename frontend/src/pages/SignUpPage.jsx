@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuthStore } from "../store/useAuthStore";
-import { Eye, EyeOff, Loader2, Lock, Mail, MessageSquare, User } from "lucide-react";
+import { Eye, EyeOff, Info, Loader2, Lock, Mail, MessageSquare, User } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import AuthImagePattern from "../components/AuthImagePattern";
@@ -66,12 +66,12 @@ const SignUpPage = () => {
   };
 
   return (
-    <div className="auth-page">
+    <div className="auth-page auth-page--signup">
       {/* left side */}
       <div className="auth-form-panel">
         <div className="auth-form-content w-full max-w-md space-y-8">
           {/* LOGO */}
-          <div className="text-center mb-8">
+          <div className="auth-heading text-center mb-8">
             <div className="flex flex-col items-center gap-2 group">
               <div
                 className="size-12 rounded-xl bg-primary/10 flex items-center justify-center 
@@ -79,14 +79,14 @@ const SignUpPage = () => {
               >
                 <MessageSquare className="size-6 text-primary" />
               </div>
-              <h1 className="text-2xl font-bold mt-2">Create Account</h1>
+              <h1 className="text-2xl font-bold mt-2">Create your account</h1>
               <p className="text-base-content/60">Get started with your free account</p>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="form-control">
-              <label className="label">
+          <form onSubmit={handleSubmit} className="auth-form space-y-6">
+            <div className="form-control auth-field">
+              <label className="label" htmlFor="signup-name">
                 <span className="label-text font-medium">Full Name</span>
               </label>
               <div className="relative">
@@ -95,6 +95,9 @@ const SignUpPage = () => {
                 </div>
                 <input
                   type="text"
+                  id="signup-name"
+                  autoComplete="name"
+                  required
                   className={`input input-bordered w-full pl-10`}
                   placeholder="John Doe"
                   value={formData.fullName}
@@ -103,8 +106,8 @@ const SignUpPage = () => {
               </div>
             </div>
 
-            <div className="form-control">
-              <label className="label">
+            <div className="form-control auth-field auth-email-field">
+              <label className="label" htmlFor="signup-email">
                 <span className="label-text font-medium">Email</span>
               </label>
               <div className="relative">
@@ -113,6 +116,9 @@ const SignUpPage = () => {
                 </div>
                 <input
                   type="email"
+                  id="signup-email"
+                  autoComplete="email"
+                  required
                   disabled={emailBusy || isSigningUp}
                   className={`input input-bordered w-full pl-10`}
                   placeholder="you@example.com"
@@ -125,8 +131,8 @@ const SignUpPage = () => {
                   }}
                 />
               </div>
-              <div className="mt-2 space-y-2">
-                {emailProof ? <div className="flex items-center gap-2">
+              <div className="email-verification mt-2 space-y-2">
+                {emailProof ? <div className="email-verified flex items-center gap-2">
                   <p className="text-sm text-success">Email verified</p>
                   <button type="button" className="btn btn-ghost btn-xs" onClick={() => {
                     setEmailProof(""); setEmailRequested(false); setEmailCode("");
@@ -135,8 +141,8 @@ const SignUpPage = () => {
                   <button type="button" className="btn btn-outline btn-sm" onClick={sendEmailCode} disabled={emailBusy || isSigningUp}>
                     {emailRequested ? "Resend email code" : "Send email code"}
                   </button>
-                  {emailRequested && <div className="flex gap-2">
-                    <input className="input input-bordered flex-1 min-w-0" placeholder="Email verification code"
+                  {emailRequested && <div className="email-code-row flex gap-2">
+                    <input className="input input-bordered flex-1 min-w-0" aria-label="Email verification code" placeholder="Email verification code"
                       inputMode="numeric" autoComplete="one-time-code" value={emailCode}
                       onChange={e => setEmailCode(e.target.value)} />
                     <button type="button" className="btn btn-outline" onClick={verifyEmail}
@@ -146,8 +152,8 @@ const SignUpPage = () => {
               </div>
             </div>
 
-            <div className="form-control">
-              <label className="label">
+            <div className="form-control auth-field">
+              <label className="label" htmlFor="signup-password">
                 <span className="label-text font-medium">Password</span>
               </label>
               <div className="relative">
@@ -156,6 +162,9 @@ const SignUpPage = () => {
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
+                  id="signup-password"
+                  autoComplete="new-password"
+                  required
                   className={`input input-bordered w-full pl-10`}
                   placeholder="••••••••"
                   value={formData.password}
@@ -164,6 +173,7 @@ const SignUpPage = () => {
                 <button
                   type="button"
                   className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -175,13 +185,9 @@ const SignUpPage = () => {
               </div>
             </div>
 
-            <div className="form-control gap-2">
-              <label className="label" htmlFor="signup-phone"><span className="label-text font-medium">Phone number</span></label>
-              <input id="signup-phone" type="tel" className="input input-bordered w-full opacity-60 cursor-not-allowed"
-                placeholder="Temporarily unavailable" disabled aria-describedby="signup-phone-note" />
-              <p id="signup-phone-note" className="text-xs opacity-70">
-                Phone verification is paused to avoid SMS costs. Use your verified email to sign up and find people.
-              </p>
+            <div className="auth-note" role="note">
+              <Info size={17} aria-hidden="true" />
+              <p>Phone verification is paused for now. Your verified email is all you need to get started.</p>
             </div>
             <button type="submit" className="btn btn-primary w-full" disabled={isSigningUp || emailBusy || !emailProof}>
               {isSigningUp ? (
@@ -195,7 +201,7 @@ const SignUpPage = () => {
             </button>
           </form>
 
-          <div className="text-center">
+          <div className="auth-footer text-center">
             <p className="text-base-content/60">
               Already have an account?{" "}
               <Link to="/login" className="link link-primary">
