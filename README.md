@@ -29,6 +29,10 @@ SMTP_PORT=465
 SMTP_USER=your_sender@gmail.com
 SMTP_PASS=your_google_app_password
 SMTP_FROM=your_sender@gmail.com
+# Optional on Render Free: use the Apps Script email relay instead of SMTP.
+# Keep both relay variables unset locally to continue using Gmail SMTP.
+EMAIL_RELAY_URL=
+EMAIL_RELAY_SECRET=
 ```
 
 ### Test on a phone
@@ -78,5 +82,14 @@ New signups require an email code. Existing users can verify their account
 email from Profile. Configure an SMTP sender using the
 variables above. For Gmail, enable 2-Step Verification and create an app
 password at https://myaccount.google.com/apppasswords if available.
-Use a transactional email provider for production. Keep SMTP credentials
-on the backend. Ensure the EmailChallenge TTL index is created.
+
+For Render Free, copy `backend/scripts/apps-script-email-relay.gs` into a new
+Google Apps Script project. Add a Script Property named `RELAY_SECRET`, deploy
+the script as a web app that executes as you and is accessible to anyone, then
+set `EMAIL_RELAY_URL` to its `/exec` URL and `EMAIL_RELAY_SECRET` to the same
+random secret in Render. The relay verifies a signed, short-lived request
+before sending through Gmail. A personal Google account currently has a quota
+of about 100 email recipients per day. Leave the relay variables unset for
+local SMTP. Keep the relay secret and SMTP credentials on the backend. For
+more than 100 email recipients per day, use a transactional email provider.
+Ensure the EmailChallenge TTL index is created.

@@ -28,7 +28,46 @@ export function validEmailProof(proof, email) {
   } catch { return false; }
 }
 
+async function sendEmailCodeViaRelay(email, code) {
+  const { EMAIL_RELAY_URL, EMAIL_RELAY_SECRET } = process.env;
+  if (!EMAIL_RELAY_URL || !EMAIL_RELAY_SECRET) {
+    const error = new Error("Email relay is not configured");
+    error.status = 503;
+    throw error;
+  }
+
+  const timestamp = Date.now();
+  const signature = createHmac("sha256", EMAIL_RELAY_SECRET)
+    .update(`${timestamp}\n${email}\n${code}`)
+    .digest("hex");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const response = await fetch(EMAIL_RELAY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, code, timestamp, signature }),
+      signal: controller.signal,
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || result?.ok !== true) {
+      throw new Error("Email relay rejected the request");
+    }
+  } catch {
+    const error = new Error("Could not send verification email");
+    error.status = 502;
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function sendEmailCode(email, code) {
+  if (process.env.EMAIL_RELAY_URL || process.env.EMAIL_RELAY_SECRET) {
+    return sendEmailCodeViaRelay(email, code);
+  }
+
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
   if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS || !SMTP_FROM) {
     const error = new Error("Email verification is not configured");
