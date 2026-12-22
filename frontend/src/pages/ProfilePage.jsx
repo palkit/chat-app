@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useAuthStore } from "../store/useAuthStore";
-import { Camera, Mail, User } from "lucide-react";
-import PhoneVerification from "../components/PhoneVerification";
+import { Camera, Mail, Smartphone, User } from "lucide-react";
 import EmailVerification from "../components/EmailVerification";
 
 const ProfilePage = () => {
@@ -69,7 +68,17 @@ const ProfilePage = () => {
           </div>
 
           <div className="space-y-6">
-            <PhoneVerification />
+            <div className="space-y-1.5">
+              <div className="text-sm text-zinc-400 flex items-center gap-2">
+                <Smartphone className="w-4 h-4" />
+                Phone number
+              </div>
+              <input className="input input-bordered w-full opacity-60 cursor-not-allowed"
+                value="Temporarily unavailable" disabled readOnly />
+              <p className="text-xs text-zinc-500">
+                SMS verification is paused to avoid SMS costs. Your verified email is used to find people and start chats.
+              </p>
+            </div>
             <div className="space-y-1.5">
               <div className="text-sm text-zinc-400 flex items-center gap-2">
                 <User className="w-4 h-4" />

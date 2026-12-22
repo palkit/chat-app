@@ -65,27 +65,17 @@ variables above. Render supplies `PORT`.
 Deploy both services after changing their variables. Socket.IO connects
 directly to the Render URL and uses a short-lived token issued by the API.
 
-## Phone discovery
+## Email-based signup and chat discovery
 
-Use Node.js 18 or newer. Create a Twilio Verify service with SMS enabled and
-set its credentials on the backend only. SMS delivery requires a configured
-Twilio account and may incur charges. Without credentials, phone verification
-returns a configuration error. Existing email/password accounts can sign in
-and verify a number from Profile. New accounts require SMS verification
-during signup. Verified numbers can be changed from Profile after verifying
-the replacement number. New chat accepts international numbers with
-a country code. Contact picking appears where the browser supports it.
-
-Ensure the MongoDB indexes defined by the user and message schemas are
-created before enabling phone verification in production, especially the
-unique sparse phone index. Existing accounts without a phone remain usable.
-Run backend unit tests with `npm test` in `backend`. Test real SMS delivery
-and two-account messaging in a configured environment before deployment.
+New signups require a verified email address. Email is stored in lowercase
+and remains unique. New chat looks up other users by their verified email.
+Phone verification is paused in the user interface to avoid SMS charges;
+phone verification code remains in the backend for future use.
 
 ## Email verification
 
-New signups require an email code and SMS OTP. Existing users can verify
-their account email from Profile. Configure an SMTP sender using the
+New signups require an email code. Existing users can verify their account
+email from Profile. Configure an SMTP sender using the
 variables above. For Gmail, enable 2-Step Verification and create an app
 password at https://myaccount.google.com/apppasswords if available.
 Use a transactional email provider for production. Keep SMTP credentials

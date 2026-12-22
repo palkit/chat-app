@@ -4,7 +4,7 @@ import { protectRoute } from "../middleware/auth.middleware.js";
 import { createSocketToken } from "../lib/socketAuth.js";
 import { rateLimit } from "express-rate-limit";
 import { requestPhoneCode, verifyPhoneCode, lookupPhone } from "../controllers/phone.controller.js";
-import { requestSignupEmail, verifySignupEmail } from "../controllers/email.controller.js";
+import { lookupEmail, requestSignupEmail, verifySignupEmail } from "../controllers/email.controller.js";
 
 const router = express.Router();
 
@@ -35,6 +35,7 @@ const otpLimit = userLimit(5, 15 * 60 * 1000);
 router.post("/phone/request", protectRoute, otpLimit, requestPhoneCode);
 router.post("/phone/verify", protectRoute, otpLimit, verifyPhoneCode);
 router.post("/phone/lookup", protectRoute, userLimit(30, 60 * 1000), lookupPhone);
+router.post("/email/lookup", protectRoute, userLimit(30, 60 * 1000), lookupEmail);
 router.get("/socket-token", protectRoute, (req, res) => {
   res.set("Cache-Control", "private, no-store");
   res.json({ token: createSocketToken(req.user._id) });

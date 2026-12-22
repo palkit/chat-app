@@ -2,7 +2,7 @@ import { generateToken } from "../lib/utils.js";
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import cloudinary from "../lib/cloudinary.js";
-import { normalizePhone, startVerification, checkVerification } from "../lib/phone.js";
+import { normalizePhone, startVerification } from "../lib/phone.js";
 import { normalizeEmail, validEmailProof } from "../lib/emailVerification.js";
 
 export const requestSignupCode = async (req, res) => {
@@ -20,13 +20,11 @@ export const requestSignupCode = async (req, res) => {
 };
 
 export const signup = async (req, res) => {
-  const { fullName, password, code, emailProof } = req.body;
+  const { fullName, password, emailProof } = req.body;
   const email = normalizeEmail(req.body.email);
-  const phone = normalizePhone(req.body.phone);
   try {
     if (typeof fullName !== "string" || !fullName.trim() || !email ||
-        typeof password !== "string" || !phone ||
-        typeof code !== "string" || !/^\d{4,10}$/.test(code)) {
+        typeof password !== "string") {
       return res.status(400).json({ message: "All fields are required" });
     }
 
@@ -40,11 +38,6 @@ export const signup = async (req, res) => {
     const user = await User.findOne({ email }).collation({ locale: "en", strength: 2 });
 
     if (user) return res.status(400).json({ message: "Email already exists" });
-    if (await User.exists({ phone })) return res.status(409).json({ message: "Phone number already registered" });
-    const verification = await checkVerification(phone, code);
-    if (verification.status !== "approved") {
-      return res.status(400).json({ message: "Code is invalid or expired. Request a new code." });
-    }
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
@@ -54,8 +47,6 @@ export const signup = async (req, res) => {
       email,
       emailVerifiedAt: new Date(),
       password: hashedPassword,
-      phone,
-      phoneVerifiedAt: new Date(),
     });
 
     if (newUser) {
@@ -68,14 +59,12 @@ export const signup = async (req, res) => {
         email: newUser.email,
         emailVerifiedAt: newUser.emailVerifiedAt,
         profilePic: newUser.profilePic,
-        phone: newUser.phone,
-        phoneVerifiedAt: newUser.phoneVerifiedAt,
       });
     } else {
       res.status(400).json({ message: "Invalid user data" });
     }
   } catch (error) {
-    if (error.code === 11000) return res.status(409).json({ message: "Email or phone number already registered" });
+    if (error.code === 11000) return res.status(409).json({ message: "Email already registered" });
     if (error.status) return res.status(error.status).json({ message: error.message });
     console.log("Error in signup controller", error.message);
     res.status(500).json({ message: "Internal Server Error" });

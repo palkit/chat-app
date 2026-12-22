@@ -1,5 +1,21 @@
 import EmailChallenge from "../models/emailChallenge.model.js";
+import User from "../models/user.model.js";
 import { normalizeEmail, makeEmailCode, emailDigest, makeEmailProof, sendEmailCode } from "../lib/emailVerification.js";
+
+export const lookupEmail = async (req, res) => {
+  const email = normalizeEmail(req.body.email);
+  if (!email) return res.status(400).json({ message: "Enter a valid email address" });
+  try {
+    const user = await User.findOne({
+      email,
+      emailVerifiedAt: { $exists: true },
+      _id: { $ne: req.user._id },
+    }).select("_id fullName email profilePic");
+    res.json({ user });
+  } catch {
+    res.status(500).json({ message: "Could not search for this email" });
+  }
+};
 
 export const requestSignupEmail = async (req, res) => {
   const email = normalizeEmail(req.body.email);
