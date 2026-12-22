@@ -1,27 +1,37 @@
 import { useRef, useState } from "react";
 import { useChatStore } from "../store/useChatStore";
-import { Image, Send, X } from "lucide-react";
+import { Image, LoaderCircle, Send, X } from "lucide-react";
 import toast from "react-hot-toast";
+import { prepareImageForUpload } from "../lib/prepareImageForUpload";
 
 const MessageInput = () => {
   const [text, setText] = useState("");
   const [imagePreview, setImagePreview] = useState(null);
+  const [isSending, setIsSending] = useState(false);
+  const [isPreparingImage, setIsPreparingImage] = useState(false);
+  const sendingRef = useRef(false);
   const fileInputRef = useRef(null);
   const { sendMessage } = useChatStore();
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
+  const handleImageChange = async (e) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       toast.error("Please select an image file");
+      input.value = "";
       return;
     }
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result);
-    };
-    reader.readAsDataURL(file);
+    setIsPreparingImage(true);
+    try {
+      setImagePreview(await prepareImageForUpload(file));
+    } catch (error) {
+      input.value = "";
+      toast.error(error.message || "Could not prepare this image");
+    } finally {
+      setIsPreparingImage(false);
+    }
   };
 
   const removeImage = () => {
@@ -31,8 +41,10 @@ const MessageInput = () => {
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
-    if (!text.trim() && !imagePreview) return;
+    if (sendingRef.current || isPreparingImage || (!text.trim() && !imagePreview)) return;
 
+    sendingRef.current = true;
+    setIsSending(true);
     try {
       await sendMessage({
         text: text.trim(),
@@ -43,8 +55,11 @@ const MessageInput = () => {
       setText("");
       setImagePreview(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
-    } catch (error) {
-      console.error("Failed to send message:", error);
+    } catch {
+      // The chat store shows the server error and keeps the draft available to retry.
+    } finally {
+      sendingRef.current = false;
+      setIsSending(false);
     }
   };
 
@@ -52,17 +67,17 @@ const MessageInput = () => {
     <div className="composer">
       {imagePreview && <div className="image-preview">
         <img src={imagePreview} alt="Attachment preview" />
-        <button onClick={removeImage} type="button" aria-label="Remove attachment"><X size={14} /></button>
+        <button onClick={removeImage} type="button" aria-label="Remove attachment" disabled={isSending || isPreparingImage}><X size={14} /></button>
       </div>}
       <form onSubmit={handleSendMessage} className="composer-form">
-        <input type="file" accept="image/*" className="hidden" ref={fileInputRef} onChange={handleImageChange} />
-        <button type="button" className="icon-button attach-button" onClick={() => fileInputRef.current?.click()} aria-label="Attach image" title="Attach image">
-          <Image size={21} />
+        <input type="file" accept="image/*" className="hidden" ref={fileInputRef} onChange={handleImageChange} disabled={isSending || isPreparingImage} />
+        <button type="button" className="icon-button attach-button" onClick={() => fileInputRef.current?.click()} aria-label="Attach image" title="Attach image" disabled={isSending || isPreparingImage}>
+          {isPreparingImage ? <LoaderCircle size={20} className="animate-spin" /> : <Image size={21} />}
         </button>
         <input type="text" className="message-input" placeholder="Write a message..." aria-label="Message"
-          value={text} onChange={e => setText(e.target.value)} />
-        <button type="submit" className="send-button" aria-label="Send message" disabled={!text.trim() && !imagePreview}>
-          <Send size={19} />
+          value={text} onChange={e => setText(e.target.value)} disabled={isSending || isPreparingImage} />
+        <button type="submit" className="send-button" aria-label={isSending ? "Sending message" : "Send message"} disabled={isSending || isPreparingImage || (!text.trim() && !imagePreview)}>
+          {isSending ? <LoaderCircle size={19} className="animate-spin" /> : <Send size={19} />}
         </button>
       </form>
     </div>

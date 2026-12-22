@@ -144,9 +144,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .conversation-line time, .conversation-preview { font-size: 12px; color: var(--muted); }
 .conversation-line time { flex-shrink: 0; font-size: 11px; }
 .conversation-preview { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
-.sidebar-empty { padding: 30px 12px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; }
-.sidebar-empty svg { opacity: .7; }
-.sidebar-empty button { color: var(--accent); font-size: 12px; font-weight: 600; }
 .empty-panel {
   flex: 1; min-width: 0; overflow: hidden;
   background: var(--canvas); display: flex; flex-direction: column;
@@ -167,7 +164,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: var(--accent); color: var(--accent-ink); border-radius: 12px;
   min-height: 46px; padding: 0 16px; font-size: 14px; font-weight: 700; margin-top: 25px;
 }
-.button-arrow { margin-left: 3px; opacity: .7; }
 .chat-pane { min-width: 0; flex: 1; display: flex; flex-direction: column; background: var(--canvas); }
 .chat-header-bar { display: flex; align-items: center; gap: 12px; padding: 16px 22px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .chat-person-name { font-weight: 650; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
@@ -181,7 +177,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .message-bubble { max-width: min(78%, 560px); border-radius: 17px 17px 17px 4px; background: var(--surface); border: 1px solid var(--line); padding: 11px 15px; font-size: 14px; overflow-wrap: anywhere; }
 .sent .message-bubble { border-radius: 17px 17px 4px 17px; background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .message-item time { padding: 0 3px; font-size: 10px; color: var(--muted); }
-.message-image { max-width: min(220px, 100%); border-radius: 10px; margin-bottom: 4px; }
 .stream-empty { margin: auto; color: var(--muted); font-size: 14px; text-align: center; }
 .composer { padding: 14px 20px 20px; border-top: 1px solid var(--line); background: var(--surface); }
 .composer-form { display: flex; align-items: center; gap: 8px; padding: 5px; border: 1px solid var(--line); border-radius: 14px; background: var(--canvas); }
@@ -193,8 +188,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .image-preview { position: relative; width: 70px; margin-bottom: 10px; }
 .image-preview img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; }
 .image-preview button { position: absolute; top: -6px; right: -6px; background: var(--surface); border: 1px solid var(--line); border-radius: 50%; padding: 3px; }
-.skeleton-list { display: grid; gap: 12px; }
-.skeleton-row { display: flex; align-items: center; gap: 12px; padding: 10px; }
 .auth-page { min-height: calc(100dvh - 72px); display: grid; grid-template-columns: 1fr 1fr; max-width: 1440px; margin: auto; padding: 28px 40px 32px; gap: 24px; }
 .auth-form-panel { display: flex; align-items: center; justify-content: center; padding: 28px 16px; }
 .auth-form-content { animation: workspace-in .35s ease both; }

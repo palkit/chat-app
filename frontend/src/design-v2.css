@@ -260,16 +260,6 @@
 [data-ui-version="v2"] .nav-action:hover {
   background: color-mix(in oklab, var(--accent) 6%, var(--surface));
 }
-[data-ui-version="v2"] .sidebar-empty {
-  padding: 38px 14px; gap: 10px; text-align: center;
-}
-[data-ui-version="v2"] .sidebar-empty > svg {
-  box-sizing: content-box; padding: 13px; border-radius: 17px;
-  color: var(--accent); opacity: 1;
-  background: linear-gradient(145deg, color-mix(in oklab, var(--accent) 15%, var(--surface)), var(--soft));
-}
-[data-ui-version="v2"] .sidebar-empty button { padding: 7px 10px; border-radius: 9px; }
-[data-ui-version="v2"] .sidebar-empty button:hover { background: var(--v2-wash); }
 [data-ui-version="v2"] .chat-pane {
   background:
     radial-gradient(ellipse at 95% 0%, var(--v2-wash), transparent 45%),
