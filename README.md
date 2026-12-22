@@ -29,6 +29,10 @@ SMTP_PORT=465
 SMTP_USER=your_sender@gmail.com
 SMTP_PASS=your_google_app_password
 SMTP_FROM=your_sender@gmail.com
+GMAIL_CLIENT_ID=your_google_oauth_client_id
+GMAIL_CLIENT_SECRET=your_google_oauth_client_secret
+GMAIL_REFRESH_TOKEN=your_google_oauth_refresh_token
+GMAIL_SENDER_EMAIL=your_sender@gmail.com
 ```
 
 ### Test on a phone
@@ -60,7 +64,10 @@ In Render, set the service root to `backend`, build command to `npm ci`,
 and start command to `npm start`. Set
 `FRONTEND_URLS=https://chatapp-silk-chi.vercel.app` and
 `NODE_ENV=production`, along with the database, JWT and Cloudinary
-variables above. Render supplies `PORT`.
+variables above. Render supplies `PORT`. On Render's Free plan, configure the
+`GMAIL_*` variables above to send email through the Gmail HTTPS API; SMTP on
+ports 465 and 587 is blocked on Free web services. Gmail API settings take
+priority over SMTP when configured. Local development can keep using SMTP.
 
 Deploy both services after changing their variables. Socket.IO connects
 directly to the Render URL and uses a short-lived token issued by the API.
@@ -75,8 +82,8 @@ phone verification code remains in the backend for future use.
 ## Email verification
 
 New signups require an email code. Existing users can verify their account
-email from Profile. Configure an SMTP sender using the
-variables above. For Gmail, enable 2-Step Verification and create an app
-password at https://myaccount.google.com/apppasswords if available.
-Use a transactional email provider for production. Keep SMTP credentials
-on the backend. Ensure the EmailChallenge TTL index is created.
+email from Profile. For local Gmail SMTP, enable 2-Step Verification and
+create an app password at https://myaccount.google.com/apppasswords if
+available. For Render Free, configure OAuth credentials for the Gmail API
+and keep them on the backend only. Ensure the EmailChallenge TTL index is
+created.

@@ -34,6 +34,7 @@ export const requestSignupEmail = async (req, res) => {
     res.json({ message: "Email code sent" });
   } catch (error) {
     if (error.code === 11000) return res.status(429).json({ message: "Wait 60 seconds before requesting another code" });
+    if (error.code?.startsWith("gmail_")) console.error("Gmail API verification email failed:", error.code);
     if (digest) await EmailChallenge.deleteOne({ _id: email, digest }).catch(() => {});
     res.status(error.status || 502).json({ message: error.status ? error.message : "Could not send verification email" });
   }
