@@ -21,6 +21,14 @@ JWT_SECRET=your_long_random_secret
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
+TWILIO_ACCOUNT_SID=your_account_sid
+TWILIO_AUTH_TOKEN=your_auth_token
+TWILIO_VERIFY_SERVICE_SID=your_verify_service_sid
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=your_sender@gmail.com
+SMTP_PASS=your_google_app_password
+SMTP_FROM=your_sender@gmail.com
 ```
 
 ## Separate deployment
@@ -39,3 +47,29 @@ variables above. Render supplies `PORT`.
 
 Deploy both services after changing their variables. Socket.IO connects
 directly to the Render URL and uses a short-lived token issued by the API.
+
+## Phone discovery
+
+Use Node.js 18 or newer. Create a Twilio Verify service with SMS enabled and
+set its credentials on the backend only. SMS delivery requires a configured
+Twilio account and may incur charges. Without credentials, phone verification
+returns a configuration error. Existing email/password accounts can sign in
+and verify a number from Profile. New accounts require SMS verification
+during signup. Verified numbers can be changed from Profile after verifying
+the replacement number. New chat accepts international numbers with
+a country code. Contact picking appears where the browser supports it.
+
+Ensure the MongoDB indexes defined by the user and message schemas are
+created before enabling phone verification in production, especially the
+unique sparse phone index. Existing accounts without a phone remain usable.
+Run backend unit tests with `npm test` in `backend`. Test real SMS delivery
+and two-account messaging in a configured environment before deployment.
+
+## Email verification
+
+New signups require an email code and SMS OTP. Existing users can verify
+their account email from Profile. Configure an SMTP sender using the
+variables above. For Gmail, enable 2-Step Verification and create an app
+password at https://myaccount.google.com/apppasswords if available.
+Use a transactional email provider for production. Keep SMTP credentials
+on the backend. Ensure the EmailChallenge TTL index is created.

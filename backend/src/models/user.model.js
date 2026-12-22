@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    emailVerifiedAt: { type: Date },
     fullName: {
       type: String,
       required: true,
@@ -20,9 +21,15 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    phone: { type: String },
+    phoneVerifiedAt: { type: Date },
+    pendingPhone: { type: String, select: false },
+    pendingPhoneAt: { type: Date, select: false },
   },
   { timestamps: true }
 );
+
+userSchema.index({ phone: 1 }, { unique: true, sparse: true });
 
 const User = mongoose.model("User", userSchema);
 

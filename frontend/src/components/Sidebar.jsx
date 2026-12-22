@@ -2,86 +2,53 @@ import { useEffect, useState } from "react";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import SidebarSkeleton from "./skeletons/SidebarSkeleton";
-import { Users } from "lucide-react";
+import { MessageSquarePlus, Users } from "lucide-react";
+import NewChatModal from "./NewChatModal";
 
 const Sidebar = () => {
   const { getUsers, users, selectedUser, setSelectedUser, isUsersLoading } = useChatStore();
+  const presence = useAuthStore(state => state.presence);
+  const [newChat, setNewChat] = useState(false);
 
-  const { onlineUsers } = useAuthStore();
-  const [showOnlineOnly, setShowOnlineOnly] = useState(false);
-
-  useEffect(() => {
-    getUsers();
-  }, [getUsers]);
-
-  const filteredUsers = showOnlineOnly
-    ? users.filter((user) => onlineUsers.includes(user._id))
-    : users;
-
-  if (isUsersLoading) return <SidebarSkeleton />;
+  useEffect(() => { getUsers(); }, [getUsers]);
 
   return (
-    <aside className="h-full w-20 lg:w-72 border-r border-base-300 flex flex-col transition-all duration-200">
-      <div className="border-b border-base-300 w-full p-5">
-        <div className="flex items-center gap-2">
-          <Users className="size-6" />
-          <span className="font-medium hidden lg:block">Contacts</span>
-        </div>
-        {/* TODO: Online filter toggle */}
-        <div className="mt-3 hidden lg:flex items-center gap-2">
-          <label className="cursor-pointer flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={showOnlineOnly}
-              onChange={(e) => setShowOnlineOnly(e.target.checked)}
-              className="checkbox checkbox-sm"
-            />
-            <span className="text-sm">Show online only</span>
-          </label>
-          <span className="text-xs text-zinc-500">({Math.max(0, onlineUsers.length - 1)} online)</span>
+    <aside className={`h-full w-full lg:w-80 shrink-0 border-r border-base-300 flex flex-col ${selectedUser ? "hidden lg:flex" : ""}`}>
+      <div className="border-b border-base-300 p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 font-semibold"><Users size={22} /> Chats</div>
+          <button className="btn btn-primary btn-sm" onClick={() => setNewChat(true)}><MessageSquarePlus size={18} /> New chat</button>
         </div>
       </div>
-
-      <div className="overflow-y-auto w-full py-3">
-        {filteredUsers.map((user) => (
-          <button
-            key={user._id}
-            onClick={() => setSelectedUser(user)}
-            className={`
-              w-full p-3 flex items-center gap-3
-              hover:bg-base-300 transition-colors
-              ${selectedUser?._id === user._id ? "bg-base-300 ring-1 ring-base-300" : ""}
-            `}
-          >
-            <div className="relative mx-auto lg:mx-0">
-              <img
-                src={user.profilePic || "/avatar.png"}
-                alt={user.name}
-                className="size-12 object-cover rounded-full"
-              />
-              {onlineUsers.includes(user._id) && (
-                <span
-                  className="absolute bottom-0 right-0 size-3 bg-green-500 
-                  rounded-full ring-2 ring-zinc-900"
-                />
-              )}
-            </div>
-
-            {/* User info - only visible on larger screens */}
-            <div className="hidden lg:block text-left min-w-0">
-              <div className="font-medium truncate">{user.fullName}</div>
-              <div className="text-sm text-zinc-400">
-                {onlineUsers.includes(user._id) ? "Online" : "Offline"}
+      <div className="overflow-y-auto flex-1 py-2">
+        {isUsersLoading && users.length === 0 ? <SidebarSkeleton /> : users.map(user => {
+          const online = presence[user._id] ?? user.online;
+          const last = user.lastMessage;
+          return (
+            <button key={user._id} onClick={() => setSelectedUser(user)}
+              className={`w-full p-3 flex items-center gap-3 text-left hover:bg-base-300 ${selectedUser?._id === user._id ? "bg-base-300" : ""}`}>
+              <div className="relative shrink-0">
+                <img src={user.profilePic || "/avatar.png"} alt="" className="size-12 rounded-full object-cover" />
+                <span title={online ? "Online" : "Offline"} aria-label={online ? "Online" : "Offline"}
+                  className={`absolute bottom-0 right-0 size-3 rounded-full ring-2 ring-base-100 ${online ? "bg-green-500" : "bg-zinc-400"}`} />
               </div>
-            </div>
-          </button>
-        ))}
-
-        {filteredUsers.length === 0 && (
-          <div className="text-center text-zinc-500 py-4">No online users</div>
-        )}
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-2 items-center">
+                  <span className="font-medium truncate">{user.fullName}</span>
+                  <time className="text-xs opacity-60 shrink-0">{new Date(last.createdAt).toLocaleDateString() === new Date().toLocaleDateString()
+                    ? new Date(last.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                    : new Date(last.createdAt).toLocaleDateString()}</time>
+                </div>
+                <p className="text-sm opacity-65 truncate">{last.text || (last.image ? "Photo" : "Message")}</p>
+              </div>
+            </button>
+          );
+        })}
+        {!isUsersLoading && users.length === 0 && <p className="text-center opacity-60 p-6">No conversations yet. Start a new chat.</p>}
       </div>
+      {newChat && <NewChatModal onClose={() => setNewChat(false)} />}
     </aside>
   );
 };
+
 export default Sidebar;

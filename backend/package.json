@@ -5,7 +5,8 @@
   "main": "src/index.js",
   "scripts": {
     "dev": "nodemon src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
@@ -18,8 +19,11 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.2",
+    "libphonenumber-js": "^1.13.19",
     "mongoose": "^8.8.1",
+    "nodemailer": "^10.6.10",
     "socket.io": "^4.8.1"
   },
   "devDependencies": {

@@ -1,7 +1,9 @@
 import { create } from "zustand";
 import toast from "react-hot-toast";
 import { axiosInstance } from "../lib/axios";
-import { useAuthStore } from "./useAuthStore";
+
+let usersRequest = 0;
+let messagesRequest = 0;
 
 export const useChatStore = create((set, get) => ({
   messages: [],
@@ -11,58 +13,98 @@ export const useChatStore = create((set, get) => ({
   isMessagesLoading: false,
 
   getUsers: async () => {
+    const request = ++usersRequest;
     set({ isUsersLoading: true });
     try {
       const res = await axiosInstance.get("/messages/users");
-      set({ users: res.data });
+      if (request !== usersRequest) return;
+      const selected = get().selectedUser;
+      const refreshed = res.data.find((user) => user._id === selected?._id);
+      set({
+        users: res.data,
+        ...(refreshed
+          ? { selectedUser: { ...selected, online: refreshed.online } }
+          : {}),
+      });
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(
+        error.response?.data?.message || "Could not load conversations",
+      );
     } finally {
-      set({ isUsersLoading: false });
+      if (request === usersRequest) set({ isUsersLoading: false });
     }
   },
 
   getMessages: async (userId) => {
-    set({ isMessagesLoading: true });
+    const request = ++messagesRequest;
+    set({ isMessagesLoading: get().messages.length === 0 });
     try {
       const res = await axiosInstance.get(`/messages/${userId}`);
-      set({ messages: res.data });
+      if (request === messagesRequest && get().selectedUser?._id === userId) {
+        const live = get().messages;
+        set({
+          messages: [
+            ...res.data,
+            ...live.filter((m) => !res.data.some((r) => r._id === m._id)),
+          ],
+        });
+      }
     } catch (error) {
-      toast.error(error.response.data.message);
+      if (request === messagesRequest && get().selectedUser?._id === userId)
+        toast.error(error.response?.data?.message || "Could not load messages");
     } finally {
-      set({ isMessagesLoading: false });
+      if (request === messagesRequest && get().selectedUser?._id === userId)
+        set({ isMessagesLoading: false });
     }
   },
+
   sendMessage: async (messageData) => {
-    const { selectedUser, messages } = get();
+    const selectedUser = get().selectedUser;
+    if (!selectedUser) throw new Error("No recipient");
     try {
-      const res = await axiosInstance.post(`/messages/send/${selectedUser._id}`, messageData);
-      set({ messages: [...messages, res.data] });
+      const res = await axiosInstance.post(
+        `/messages/send/${selectedUser._id}`,
+        messageData,
+      );
+      if (get().selectedUser?._id === selectedUser._id)
+        get().appendMessage(res.data);
+      void get().getUsers();
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Could not send message");
+      throw error;
     }
   },
 
-  subscribeToMessages: () => {
-    const { selectedUser } = get();
-    if (!selectedUser) return;
+  appendMessage: (message) => {
+    const messages = get().messages;
+    if (!messages.some((m) => m._id === message._id))
+      set({ messages: [...messages, message] });
+  },
 
-    const socket = useAuthStore.getState().socket;
+  receiveMessage: (message) => {
+    const selectedId = get().selectedUser?._id;
+    if (
+      selectedId &&
+      (selectedId === message.senderId || selectedId === message.receiverId)
+    )
+      get().appendMessage(message);
+    void get().getUsers();
+  },
 
-    socket.on("newMessage", (newMessage) => {
-      const isMessageSentFromSelectedUser = newMessage.senderId === selectedUser._id;
-      if (!isMessageSentFromSelectedUser) return;
-
-      set({
-        messages: [...get().messages, newMessage],
-      });
+  setSelectedUser: (selectedUser) => {
+    if (get().selectedUser?._id === selectedUser?._id) return;
+    messagesRequest++;
+    set({ selectedUser, messages: [], isMessagesLoading: false });
+  },
+  reset: () => {
+    usersRequest++;
+    messagesRequest++;
+    set({
+      selectedUser: null,
+      messages: [],
+      users: [],
+      isMessagesLoading: false,
+      isUsersLoading: false,
     });
   },
-
-  unsubscribeFromMessages: () => {
-    const socket = useAuthStore.getState().socket;
-    socket.off("newMessage");
-  },
-
-  setSelectedUser: (selectedUser) => set({ selectedUser }),
 }));

@@ -12,7 +12,7 @@ export const useAuthStore = create((set, get) => ({
   isLoggingIn: false,
   isUpdatingProfile: false,
   isCheckingAuth: true,
-  onlineUsers: [],
+  presence: {},
   socket: null,
 
   checkAuth: async () => {
@@ -104,12 +104,13 @@ export const useAuthStore = create((set, get) => ({
 
     set({ socket: socket });
 
-    socket.on("getOnlineUsers", (userIds) => {
-      set({ onlineUsers: userIds });
+    socket.on("userPresence", ({ userId, online }) => {
+      set(state => ({ presence: { ...state.presence, [userId]: online } }));
     });
+    socket.on("disconnect", () => set({ presence: {} }));
   },
   disconnectSocket: () => {
     get().socket?.disconnect();
-    set({ socket: null, onlineUsers: [] });
+    set({ socket: null, presence: {} });
   },
 }));

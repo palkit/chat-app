@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import AuthImagePattern from "../components/AuthImagePattern";
 import toast from "react-hot-toast";
+import { axiosInstance } from "../lib/axios";
 
 const SignUpPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -12,7 +13,15 @@ const SignUpPage = () => {
     fullName: "",
     email: "",
     password: "",
+    phone: "",
+    code: "",
   });
+  const [requestedPhone, setRequestedPhone] = useState("");
+  const [sendingCode, setSendingCode] = useState(false);
+  const [emailCode, setEmailCode] = useState("");
+  const [emailRequested, setEmailRequested] = useState(false);
+  const [emailProof, setEmailProof] = useState("");
+  const [emailBusy, setEmailBusy] = useState(false);
 
   const { signup, isSigningUp } = useAuthStore();
 
@@ -20,10 +29,52 @@ const SignUpPage = () => {
     if (!formData.fullName.trim()) return toast.error("Full name is required");
     if (!formData.email.trim()) return toast.error("Email is required");
     if (!/\S+@\S+\.\S+/.test(formData.email)) return toast.error("Invalid email format");
+    if (!emailProof) return toast.error("Verify your email first");
     if (!formData.password) return toast.error("Password is required");
     if (formData.password.length < 6) return toast.error("Password must be at least 6 characters");
+    if (!requestedPhone || requestedPhone !== formData.phone || !/^\d{4,10}$/.test(formData.code)) {
+      return toast.error("Request and enter the SMS verification code");
+    }
 
     return true;
+  };
+
+  const sendCode = async () => {
+    if (!formData.phone.trim()) return toast.error("Enter your phone number with country code");
+    setSendingCode(true);
+    try {
+      await axiosInstance.post("/auth/signup/phone/request", { phone: formData.phone });
+      setRequestedPhone(formData.phone);
+      setFormData(data => ({ ...data, code: "" }));
+      toast.success("Code sent");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not send code");
+    } finally { setSendingCode(false); }
+  };
+
+  const sendEmailCode = async () => {
+    if (!/\S+@\S+\.\S+/.test(formData.email)) return toast.error("Enter a valid email address");
+    setEmailBusy(true);
+    try {
+      await axiosInstance.post("/auth/signup/email/request", { email: formData.email });
+      setEmailRequested(true);
+      setEmailCode("");
+      setEmailProof("");
+      toast.success("Email code sent");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not send email");
+    } finally { setEmailBusy(false); }
+  };
+
+  const verifyEmail = async () => {
+    setEmailBusy(true);
+    try {
+      const { data } = await axiosInstance.post("/auth/signup/email/verify", { email: formData.email, code: emailCode });
+      setEmailProof(data.emailProof);
+      toast.success("Email verified");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not verify email");
+    } finally { setEmailBusy(false); }
   };
 
   const handleSubmit = (e) => {
@@ -31,7 +82,7 @@ const SignUpPage = () => {
 
     const success = validateForm();
 
-    if (success === true) signup(formData);
+    if (success === true) signup({ ...formData, emailProof });
   };
 
   return (
@@ -82,11 +133,36 @@ const SignUpPage = () => {
                 </div>
                 <input
                   type="email"
+                  disabled={emailBusy || isSigningUp}
                   className={`input input-bordered w-full pl-10`}
                   placeholder="you@example.com"
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={(e) => {
+                    setFormData({ ...formData, email: e.target.value });
+                    setEmailProof("");
+                    setEmailRequested(false);
+                    setEmailCode("");
+                  }}
                 />
+              </div>
+              <div className="mt-2 space-y-2">
+                {emailProof ? <div className="flex items-center gap-2">
+                  <p className="text-sm text-success">Email verified</p>
+                  <button type="button" className="btn btn-ghost btn-xs" onClick={() => {
+                    setEmailProof(""); setEmailRequested(false); setEmailCode("");
+                  }}>Verify again</button>
+                </div> : <>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={sendEmailCode} disabled={emailBusy || isSigningUp}>
+                    {emailRequested ? "Resend email code" : "Send email code"}
+                  </button>
+                  {emailRequested && <div className="flex gap-2">
+                    <input className="input input-bordered flex-1 min-w-0" placeholder="Email verification code"
+                      inputMode="numeric" autoComplete="one-time-code" value={emailCode}
+                      onChange={e => setEmailCode(e.target.value)} />
+                    <button type="button" className="btn btn-outline" onClick={verifyEmail}
+                      disabled={emailBusy || emailCode.length !== 6}>Verify</button>
+                  </div>}
+                </>}
               </div>
             </div>
 
@@ -119,7 +195,25 @@ const SignUpPage = () => {
               </div>
             </div>
 
-            <button type="submit" className="btn btn-primary w-full" disabled={isSigningUp}>
+            <div className="form-control gap-2">
+              <label className="label" htmlFor="signup-phone"><span className="label-text font-medium">Phone number</span></label>
+              <div className="flex gap-2">
+                <input id="signup-phone" type="tel" className="input input-bordered flex-1 min-w-0" disabled={sendingCode || isSigningUp}
+                  placeholder="+91 98765 43210" value={formData.phone} required
+                  onChange={e => {
+                    setFormData({ ...formData, phone: e.target.value, code: "" });
+                    setRequestedPhone("");
+                  }} />
+                <button type="button" className="btn btn-outline" onClick={sendCode} disabled={sendingCode || isSigningUp}>
+                  {sendingCode ? "Sending..." : requestedPhone ? "Resend" : "Send code"}
+                </button>
+              </div>
+              {requestedPhone && <input type="text" className="input input-bordered w-full" placeholder="SMS verification code"
+                aria-label="SMS verification code" inputMode="numeric" autoComplete="one-time-code"
+                value={formData.code} onChange={e => setFormData({ ...formData, code: e.target.value })} required />}
+              <p className="text-xs opacity-70">Phone verification is required to create an account.</p>
+            </div>
+            <button type="submit" className="btn btn-primary w-full" disabled={isSigningUp || sendingCode || emailBusy || !requestedPhone || !emailProof}>
               {isSigningUp ? (
                 <>
                   <Loader2 className="size-5 animate-spin" />

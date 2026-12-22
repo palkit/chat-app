@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useAuthStore } from "../store/useAuthStore";
 import { useChatStore } from "../store/useChatStore";
 
 import Sidebar from "../components/Sidebar";
@@ -5,7 +7,23 @@ import NoChatSelected from "../components/NoChatSelected";
 import ChatContainer from "../components/ChatContainer";
 
 const HomePage = () => {
-  const { selectedUser } = useChatStore();
+  const { selectedUser, receiveMessage, reset, getUsers } = useChatStore();
+  const socket = useAuthStore(state => state.socket);
+  useEffect(() => {
+    if (!socket) return;
+    socket.on("newMessage", receiveMessage);
+    const onConnect = () => {
+      void getUsers();
+      const id = useChatStore.getState().selectedUser?._id;
+      if (id) void useChatStore.getState().getMessages(id);
+    };
+    socket.on("connect", onConnect);
+    return () => {
+      socket.off("newMessage", receiveMessage);
+      socket.off("connect", onConnect);
+    };
+  }, [socket, receiveMessage, getUsers]);
+  useEffect(() => () => reset(), [reset]);
 
   return (
     <div className="h-screen bg-base-200">
