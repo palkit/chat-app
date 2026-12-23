@@ -55,9 +55,11 @@ const Sidebar = ({ onNewChat }) => {
                 </span>
                 <span className="conversation-bottom">
                   <span className="conversation-preview">
-                    {myId && last?.senderId === myId && <span className="preview-you">You · </span>}
-                    {!last?.text && last?.image && <Image size={14} aria-hidden="true" />}
-                    {last?.text || (last?.image ? "Photo" : "Message")}
+                    {unread > 1 ? `${unread} messages` : <>
+                      {myId && last?.senderId === myId && <span className="preview-you">You · </span>}
+                      {!last?.text && last?.image && <Image size={14} aria-hidden="true" />}
+                      {last?.text || (last?.image ? "Photo" : "Message")}
+                    </>}
                   </span>
                   {unread > 0 && <span key={unread} className="unread-badge" aria-label={`${unread} unread messages`}>{unread > 99 ? "99+" : unread}</span>}
                 </span>

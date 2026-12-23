@@ -5,6 +5,7 @@ import { useAuthStore } from "./useAuthStore";
 
 let usersRequest = 0;
 let messagesRequest = 0;
+let olderMessagesRequest = 0;
 
 export const useChatStore = create((set, get) => ({
   messages: [],
@@ -13,6 +14,8 @@ export const useChatStore = create((set, get) => ({
   isUsersLoading: false,
   usersLoadState: "idle",
   isMessagesLoading: false,
+  isLoadingOlderMessages: false,
+  hasMoreMessages: false,
 
   getUsers: async () => {
     const request = ++usersRequest;
@@ -32,6 +35,12 @@ export const useChatStore = create((set, get) => ({
           ? { selectedUser: { ...selected, online: refreshed.online } }
           : {}),
       });
+      useAuthStore.setState((state) => ({
+        presence: {
+          ...state.presence,
+          ...Object.fromEntries(res.data.map((user) => [user._id, Boolean(user.online)])),
+        },
+      }));
     } catch (error) {
       if (request !== usersRequest) return;
       if (get().usersLoadState !== "ready") set({ usersLoadState: "error" });
@@ -45,16 +54,22 @@ export const useChatStore = create((set, get) => ({
 
   getMessages: async (userId) => {
     const request = ++messagesRequest;
-    set({ isMessagesLoading: get().messages.length === 0 });
+    olderMessagesRequest++;
+    set({
+      isMessagesLoading: get().messages.length === 0,
+      isLoadingOlderMessages: false,
+    });
     try {
-      const res = await axiosInstance.get(`/messages/${userId}`);
+      const res = await axiosInstance.get(`/messages/${userId}`, { params: { limit: 40 } });
       if (request === messagesRequest && get().selectedUser?._id === userId) {
         const live = get().messages;
+        const messages = res.data.messages || [];
         set({
           messages: [
-            ...res.data,
-            ...live.filter((m) => !res.data.some((r) => r._id === m._id)),
+            ...messages,
+            ...live.filter((m) => !messages.some((r) => r._id === m._id)),
           ],
+          hasMoreMessages: Boolean(res.data.hasMore),
         });
       }
     } catch (error) {
@@ -63,6 +78,36 @@ export const useChatStore = create((set, get) => ({
     } finally {
       if (request === messagesRequest && get().selectedUser?._id === userId)
         set({ isMessagesLoading: false });
+    }
+  },
+
+  getOlderMessages: async (userId, beforeId) => {
+    if (!userId || !beforeId || get().isLoadingOlderMessages || !get().hasMoreMessages) return false;
+    const request = ++olderMessagesRequest;
+    const parentRequest = messagesRequest;
+    set({ isLoadingOlderMessages: true });
+    try {
+      const res = await axiosInstance.get(`/messages/${userId}`, {
+        params: { before: beforeId, limit: 40 },
+      });
+      if (request !== olderMessagesRequest || parentRequest !== messagesRequest || get().selectedUser?._id !== userId) return false;
+      const older = res.data.messages || [];
+      const existing = get().messages;
+      const existingIds = new Set(existing.map((message) => message._id));
+      const uniqueOlder = older.filter((message) => !existingIds.has(message._id));
+      set({
+        messages: [...uniqueOlder, ...existing],
+        hasMoreMessages: Boolean(res.data.hasMore),
+        isLoadingOlderMessages: false,
+      });
+      return uniqueOlder.length > 0;
+    } catch (error) {
+      if (request === olderMessagesRequest && get().selectedUser?._id === userId) {
+        toast.error(error.response?.data?.message || "Could not load older messages");
+      }
+      return false;
+    } finally {
+      if (request === olderMessagesRequest) set({ isLoadingOlderMessages: false });
     }
   },
 
@@ -121,16 +166,26 @@ export const useChatStore = create((set, get) => ({
   setSelectedUser: (selectedUser) => {
     if (get().selectedUser?._id === selectedUser?._id) return;
     messagesRequest++;
-    set({ selectedUser, messages: [], isMessagesLoading: Boolean(selectedUser) });
+    olderMessagesRequest++;
+    set({
+      selectedUser,
+      messages: [],
+      isMessagesLoading: Boolean(selectedUser),
+      isLoadingOlderMessages: false,
+      hasMoreMessages: false,
+    });
   },
   reset: () => {
     usersRequest++;
     messagesRequest++;
+    olderMessagesRequest++;
     set({
       selectedUser: null,
       messages: [],
       users: [],
       isMessagesLoading: false,
+      isLoadingOlderMessages: false,
+      hasMoreMessages: false,
       isUsersLoading: false,
       usersLoadState: "idle",
     });

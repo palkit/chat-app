@@ -18,6 +18,19 @@ const messageSchema = new mongoose.Schema(
     image: {
       type: String,
     },
+    imageBatchId: {
+      type: String,
+      maxlength: 80,
+    },
+    imageBatchIndex: {
+      type: Number,
+      min: 0,
+    },
+    imageBatchSize: {
+      type: Number,
+      min: 1,
+      max: 10,
+    },
     readAt: {
       type: Date,
       default: null,

@@ -61,15 +61,41 @@ export const getMessages = async (req, res) => {
     const { id: userToChatId } = req.params;
     if (!mongoose.isValidObjectId(userToChatId)) return res.status(400).json({ message: "Invalid user" });
     const myId = req.user._id;
-
-    const messages = await Message.find({
+    const limit = Number.isInteger(Number(req.query.limit))
+      ? Math.max(10, Math.min(80, Number(req.query.limit)))
+      : 40;
+    const conversation = {
       $or: [
         { senderId: myId, receiverId: userToChatId },
         { senderId: userToChatId, receiverId: myId },
       ],
-    }).sort({ createdAt: 1, _id: 1 });
+    };
+    let filter = conversation;
 
-    res.status(200).json(messages);
+    if (req.query.before) {
+      if (!mongoose.isValidObjectId(req.query.before)) return res.status(400).json({ message: "Invalid message cursor" });
+      const cursor = await Message.findOne({ $and: [conversation, { _id: req.query.before }] }).select("createdAt").lean();
+      if (!cursor) return res.status(404).json({ message: "Message cursor not found" });
+      filter = {
+        $and: [
+          conversation,
+          {
+            $or: [
+              { createdAt: { $lt: cursor.createdAt } },
+              { createdAt: cursor.createdAt, _id: { $lt: req.query.before } },
+            ],
+          },
+        ],
+      };
+    }
+
+    const page = await Message.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(limit + 1);
+    const hasMore = page.length > limit;
+    const messages = page.slice(0, limit).reverse();
+
+    res.status(200).json({ messages, hasMore });
   } catch (error) {
     console.log("Error in getMessages controller: ", error.message);
     res.status(500).json({ error: "Internal server error" });
@@ -78,7 +104,7 @@ export const getMessages = async (req, res) => {
 
 export const sendMessage = async (req, res) => {
   try {
-    const { text, image } = req.body;
+    const { text, image, imageBatchId, imageBatchIndex, imageBatchSize } = req.body;
     const { id: receiverId } = req.params;
     const senderId = req.user._id;
     if (!mongoose.isValidObjectId(receiverId) || String(senderId) === receiverId ||
@@ -101,6 +127,11 @@ export const sendMessage = async (req, res) => {
       receiverId,
       text,
       image: imageUrl,
+      ...(image && typeof imageBatchId === "string" && imageBatchId.length > 0 && imageBatchId.length <= 80 &&
+        Number.isInteger(imageBatchIndex) && Number.isInteger(imageBatchSize) &&
+        imageBatchSize >= 4 && imageBatchSize <= 10 && imageBatchIndex >= 0 && imageBatchIndex < imageBatchSize
+        ? { imageBatchId, imageBatchIndex, imageBatchSize }
+        : {}),
     });
 
     await newMessage.save();
