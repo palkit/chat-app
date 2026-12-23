@@ -18,7 +18,7 @@ router.post("/signup", signupLimit, signup);
 router.post("/signup/email/request", signupLimit, requestSignupEmail);
 router.post("/signup/email/verify", signupLimit, verifySignupEmail);
 router.post("/login", login);
-router.post("/logout", logout);
+router.post("/logout", protectRoute, logout);
 
 router.put("/update-profile", protectRoute, updateProfile);
 router.post("/email/confirm", protectRoute, confirmAccountEmail);

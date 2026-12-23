@@ -20,6 +20,12 @@ export function getReceiverSocketId(userId) {
   return userSocketMap[String(userId)] ? Array.from(userSocketMap[String(userId)]) : [];
 }
 
+export function disconnectUser(userId) {
+  for (const socketId of getReceiverSocketId(userId)) {
+    io.sockets.sockets.get(socketId)?.disconnect(true);
+  }
+}
+
 // used to store online users
 const userSocketMap = Object.create(null); // {userId: Set<socketId>}
 
@@ -27,18 +33,33 @@ export function isUserOnline(userId) {
   return Boolean(userSocketMap[String(userId)]?.size);
 }
 
+async function getPeers(userId) {
+  const id = new mongoose.Types.ObjectId(userId);
+  const [sent, received] = await Promise.all([
+    Message.distinct("receiverId", { senderId: id }),
+    Message.distinct("senderId", { receiverId: id }),
+  ]);
+  return new Set([...sent, ...received].map(String));
+}
+
 async function notifyPeers(userId) {
   try {
-    const id = new mongoose.Types.ObjectId(userId);
-    const [sent, received] = await Promise.all([
-      Message.distinct("receiverId", { senderId: id }),
-      Message.distinct("senderId", { receiverId: id }),
-    ]);
-    const peers = new Set([...sent, ...received].map(String));
+    const peers = await getPeers(userId);
     const sockets = [...peers].flatMap(getReceiverSocketId);
     if (sockets.length) io.to(sockets).emit("userPresence", { userId, online: isUserOnline(userId) });
   } catch (error) {
     console.error("Presence notification failed:", error.message);
+  }
+}
+
+async function sendPresenceSnapshot(socket, userId) {
+  try {
+    const peers = await getPeers(userId);
+    for (const peerId of peers) {
+      socket.emit("userPresence", { userId: peerId, online: isUserOnline(peerId) });
+    }
+  } catch (error) {
+    console.error("Presence snapshot failed:", error.message);
   }
 }
 
@@ -60,6 +81,7 @@ io.on("connection", (socket) => {
   userSocketMap[userId].add(socket.id);
 
   if (!wasOnline) void notifyPeers(userId);
+  void sendPresenceSnapshot(socket, userId);
 
   socket.on("disconnect", () => {
     console.log("A user disconnected", socket.id);

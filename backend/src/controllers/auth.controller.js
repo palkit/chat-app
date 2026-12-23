@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import cloudinary from "../lib/cloudinary.js";
 import { normalizePhone, startVerification } from "../lib/phone.js";
 import { normalizeEmail, validEmailProof } from "../lib/emailVerification.js";
+import { disconnectUser } from "../lib/socket.js";
 
 export const requestSignupCode = async (req, res) => {
   const phone = normalizePhone(req.body.phone);
@@ -122,6 +123,7 @@ export const confirmAccountEmail = async (req, res) => {
 
 export const logout = (req, res) => {
   try {
+    disconnectUser(req.user._id);
     res.cookie("jwt", "", { maxAge: 0 });
     res.status(200).json({ message: "Logged out successfully" });
   } catch (error) {

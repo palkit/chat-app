@@ -91,6 +91,7 @@ export const useAuthStore = create((set, get) => ({
     }
 
     const socket = io(BASE_URL, {
+      autoConnect: false,
       auth: async (callback) => {
         try {
           const res = await axiosInstance.get("/auth/socket-token");
@@ -100,14 +101,13 @@ export const useAuthStore = create((set, get) => ({
         }
       },
     });
-    socket.connect();
-
-    set({ socket: socket });
 
     socket.on("userPresence", ({ userId, online }) => {
       set(state => ({ presence: { ...state.presence, [userId]: online } }));
     });
     socket.on("disconnect", () => set({ presence: {} }));
+    set({ socket });
+    socket.connect();
   },
   disconnectSocket: () => {
     get().socket?.disconnect();
