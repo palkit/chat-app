@@ -13,7 +13,7 @@ const ChatHeader = () => {
       <PersonAvatar person={selectedUser} online={Boolean(online)} />
       <div className="min-w-0">
         <h2 className="chat-person-name">{selectedUser.fullName}</h2>
-        <p className="chat-status">{online ? "Online now" : "Offline"}</p>
+        <p className="chat-status">{online ? "Online" : "Offline"}</p>
       </div>
     </header>
   );

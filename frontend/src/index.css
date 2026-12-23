@@ -46,9 +46,7 @@ body { background: #090a0c; }
   color: oklch(var(--bc));
   background: var(--canvas);
 }
-#root > [data-theme="black"] {
-  background: radial-gradient(ellipse at 85% 0%, #151a12 0%, transparent 36%), #090a0c;
-}
+#root > [data-theme="black"] { background: var(--canvas); }
 button, a, input { -webkit-tap-highlight-color: transparent; }
 button, a { transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
 button:focus-visible, a:focus-visible, input:focus-visible {
@@ -153,7 +151,17 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   align-items: center; justify-content: center; text-align: center;
   padding: 0 24px 58px;
 }
-.conversation-art { width: min(350px, 85%); margin: 0 auto 8px; }
+.conversation-art, .inbox-artwork {
+  --art-light: color-mix(in oklab, var(--accent) 42%, white);
+  --art-mid: color-mix(in oklab, var(--accent) 82%, white);
+  --art-deep: var(--accent);
+  --art-shadow: color-mix(in oklab, var(--accent) 58%, var(--canvas));
+  --art-glass: color-mix(in oklab, var(--accent) 28%, var(--surface));
+  --art-ink: color-mix(in oklab, var(--accent) 28%, black);
+}
+.conversation-art {
+  width: min(350px, 85%); margin: 0 auto 8px;
+}
 .conversation-art svg { display: block; width: 100%; overflow: visible; animation: art-float 6s ease-in-out infinite; }
 @keyframes art-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .accent-text { color: var(--accent); }
@@ -198,7 +206,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .auth-art-panel {
   display: flex; align-items: center; justify-content: center; text-align: center;
   position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 22px;
-  background: radial-gradient(ellipse at 50% 38%, color-mix(in oklab, var(--accent) 9%, var(--canvas)), var(--surface) 65%);
+  background: var(--surface);
 }
 .auth-art-content { max-width: 380px; padding: 32px; }
 .auth-art-content h2 { font-size: 34px; letter-spacing: -.06em; font-weight: 720; margin: 8px 0; }

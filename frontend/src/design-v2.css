@@ -1,10 +1,6 @@
 /* V2 */
 #root > [data-ui-version="v2"][data-theme="black"] {
-  background:
-    radial-gradient(ellipse at 90% -15%, #182319 0%, transparent 39%),
-    radial-gradient(ellipse at 0% 110%, #101e1c 0%, transparent 34%),
-    #090c0e;
-  background-attachment: fixed;
+  background: var(--canvas);
 }
 [data-ui-version="v2"][data-theme="black"] {
   --b1: 19% 0.012 245;
@@ -68,10 +64,7 @@
   position: relative; width: clamp(320px, 28vw, 405px); flex: 0 0 clamp(320px, 28vw, 405px);
   min-height: 0;
   border: 0;
-  background:
-    radial-gradient(ellipse at 100% 0%, color-mix(in oklab, var(--accent) 5%, transparent), transparent 47%),
-    radial-gradient(ellipse at 0% 100%, #1a383320, transparent 48%),
-    color-mix(in oklab, var(--surface) 96%, transparent);
+  background: var(--surface);
 }
 [data-ui-version="v2"] .sidebar-top { padding: 30px 24px 20px; }
 [data-ui-version="v2"] .sidebar-heading { margin-bottom: 24px; }
@@ -111,11 +104,7 @@
 /* Inbox */
 [data-ui-version="v2"] .empty-panel {
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 51% 28%, color-mix(in oklab, var(--accent) 5%, transparent), transparent 44%),
-    radial-gradient(ellipse at 100% 100%, #1a38332b, transparent 52%),
-    radial-gradient(ellipse at 0% 0%, #30423835, transparent 42%),
-    var(--canvas);
+  background: var(--canvas);
 }
 [data-ui-version="v2"] .empty-content { padding: 0 24px 38px; }
 [data-ui-version="v2"] .empty-content .conversation-art {
@@ -156,7 +145,7 @@
 
 /* Chat and forms */
 [data-ui-version="v2"] .chat-pane {
-  background: radial-gradient(ellipse at 95% 0%, var(--v2-wash), transparent 45%), var(--canvas);
+  background: var(--canvas);
   animation: v2-pane-in .3s var(--motion-ease) both;
 }
 [data-ui-version="v2"] .chat-header-bar { border: 0; padding: 18px 24px; }
@@ -169,7 +158,7 @@
 [data-ui-version="v2"] .received.message-item { animation: v2-received-in .3s var(--motion-ease) both; }
 [data-ui-version="v2"] .composer {
   border: 0; padding: 14px 24px 22px;
-  background: linear-gradient(transparent, var(--surface) 35%);
+  background: var(--surface);
 }
 [data-ui-version="v2"] .composer-form {
   border: 0; background: var(--surface);
@@ -182,9 +171,7 @@
 [data-ui-version="v2"] .modal-box { animation: v2-dialog-in .25s var(--motion-ease) both; }
 [data-ui-version="v2"] .auth-art-panel {
   border: 0;
-  background:
-    radial-gradient(ellipse at 50% 38%, var(--v2-wash), transparent 53%),
-    radial-gradient(ellipse at 100% 100%, #19312a55, transparent 45%), var(--surface);
+  background: var(--surface);
 }
 [data-ui-version="v2"] .profile-card,
 [data-ui-version="v2"] .settings-card {
@@ -255,16 +242,13 @@
 [data-ui-version="v2"] .search-field {
   background: color-mix(in oklab, var(--canvas) 78%, var(--surface));
 }
-[data-ui-version="v2"] .search-field > svg { color: color-mix(in oklab, var(--accent) 15%, var(--muted)); }
+[data-ui-version="v2"] .search-field > svg { color: var(--accent); }
 [data-ui-version="v2"] .conversation-row:hover,
 [data-ui-version="v2"] .nav-action:hover {
   background: color-mix(in oklab, var(--accent) 6%, var(--surface));
 }
 [data-ui-version="v2"] .chat-pane {
-  background:
-    radial-gradient(ellipse at 95% 0%, var(--v2-wash), transparent 45%),
-    radial-gradient(ellipse at 100% 100%, #1a383320, transparent 50%),
-    var(--canvas);
+  background: var(--canvas);
 }
 [data-ui-version="v2"] .received .message-bubble {
   background: color-mix(in oklab, var(--surface) 88%, #719a91 12%);
@@ -275,9 +259,7 @@
   [data-ui-version="v2"] .brand-name { font-size: 22px; }
   [data-ui-version="v2"] .nav-action { width: 38px; height: 40px; }
   [data-ui-version="v2"] .chat-sidebar {
-    background:
-      radial-gradient(ellipse at 100% 0%, color-mix(in oklab, var(--accent) 5%, transparent), transparent 48%),
-      radial-gradient(ellipse at 0% 100%, #1a38331a, transparent 46%), var(--surface);
+    background: var(--surface);
   }
   [data-ui-version="v2"] .sidebar-top { padding: 26px 18px 16px; }
   [data-ui-version="v2"] .sidebar-heading { margin-bottom: 19px; }

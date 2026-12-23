@@ -226,22 +226,6 @@
 }
 [data-ui-version="v2"] .auth-art-panel::before,
 [data-ui-version="v2"] .auth-art-panel::after {
-  position: absolute;
-  pointer-events: none;
-  content: "";
-}
-[data-ui-version="v2"] .auth-art-panel::before {
-  left: 50%;
-  top: 48%;
-  width: min(88%, 560px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, color-mix(in oklab, var(--accent) 11%, transparent), transparent 68%);
-  filter: blur(12px);
-  opacity: .72;
-  transform: translate(-50%, -50%);
-}
-[data-ui-version="v2"] .auth-art-panel::after {
   display: none;
 }
 [data-ui-version="v2"] .auth-art-content {

@@ -87,9 +87,7 @@
 @media (min-width: 901px) {
   [data-ui-version="v2"][data-rail="true"] .inbox-overview,
   [data-ui-version="v2"][data-rail="true"] .chat-pane {
-    background:
-      radial-gradient(ellipse at 50% 36%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 48%),
-      radial-gradient(ellipse at 100% 100%, #1a383320, transparent 48%), var(--canvas);
+    background: var(--canvas);
   }
   [data-ui-version="v2"] .rail-link { position: relative; }
   [data-ui-version="v2"] .rail-link.active::before {
