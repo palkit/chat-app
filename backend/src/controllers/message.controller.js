@@ -40,14 +40,19 @@ export const markMessagesRead = async (req, res) => {
     const conversation = { senderId: id, receiverId: req.user._id };
     const through = await Message.findOne({ ...conversation, _id: throughId }).select("createdAt").lean();
     if (!through) return res.status(404).json({ message: "Message not found" });
+    const readAt = new Date();
     const result = await Message.updateMany({
       ...conversation,
       readAt: { $type: "null" },
       $or: [{ createdAt: { $lt: through.createdAt } }, { createdAt: through.createdAt, _id: { $lte: through._id } }],
-    }, { $set: { readAt: new Date() } });
+    }, { $set: { readAt } });
     if (result.modifiedCount) {
-      const sockets = getReceiverSocketId(req.user._id);
-      if (sockets.length) io.to(sockets).emit("messagesRead", { userId: id });
+      const sockets = getReceiverSocketId(id);
+      if (sockets.length) io.to(sockets).emit("messagesRead", {
+        userId: String(req.user._id),
+        throughId: String(throughId),
+        readAt,
+      });
     }
     res.json({ ok: true });
   } catch (error) {

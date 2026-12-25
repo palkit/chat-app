@@ -28,6 +28,7 @@ export function disconnectUser(userId) {
 
 // used to store online users
 const userSocketMap = Object.create(null); // {userId: Set<socketId>}
+const PRESENCE_IDLE_DELAY_MS = 10_000;
 
 export function isUserOnline(userId) {
   return Boolean(userSocketMap[String(userId)]?.size);
@@ -80,11 +81,25 @@ io.on("connection", (socket) => {
   if (!userSocketMap[userId]) userSocketMap[userId] = new Set();
   userSocketMap[userId].add(socket.id);
 
+  let idleTimer = null;
+  socket.on("presence:inactive", () => {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      idleTimer = null;
+      socket.disconnect(true);
+    }, PRESENCE_IDLE_DELAY_MS);
+  });
+  socket.on("presence:active", () => {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = null;
+  });
+
   if (!wasOnline) void notifyPeers(userId);
   void sendPresenceSnapshot(socket, userId);
 
   socket.on("disconnect", () => {
     console.log("A user disconnected", socket.id);
+    if (idleTimer) clearTimeout(idleTimer);
     userSocketMap[userId]?.delete(socket.id);
     if (!userSocketMap[userId]?.size) {
       delete userSocketMap[userId];

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown, ChevronLeft, ChevronRight, Download, Expand, LoaderCircle, X } from "lucide-react";
+import { ArrowDown, Check, CheckCheck, ChevronLeft, ChevronRight, Download, Expand, LoaderCircle, X } from "lucide-react";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { formatMessageTime } from "../lib/utils";
@@ -248,7 +248,12 @@ const ChatContainer = () => {
                   <span><Expand size={16} /></span>
                 </button>}
                 {message.text && <div className="message-bubble">{message.text}</div>}
-                <time dateTime={lastMessage.createdAt}>{formatMessageTime(lastMessage.createdAt)}</time>
+                <div className="message-meta">
+                  <time dateTime={lastMessage.createdAt}>{formatMessageTime(lastMessage.createdAt)}</time>
+                  {sent && <span className={`message-receipt ${lastMessage.readAt ? "is-read" : ""}`} title={lastMessage.readAt ? "Read" : "Sent"} aria-label={lastMessage.readAt ? "Read" : "Sent"}>
+                    {lastMessage.readAt ? <CheckCheck size={14} /> : <Check size={14} />}
+                  </span>}
+                </div>
               </div>
             </Fragment>;
           })}

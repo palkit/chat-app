@@ -163,6 +163,22 @@ export const useChatStore = create((set, get) => ({
     }
   },
 
+  applyReadReceipt: ({ userId, throughId, readAt }) => {
+    const myId = useAuthStore.getState().authUser?._id;
+    const current = get();
+    if (!myId || current.selectedUser?._id !== userId) return;
+    const throughIndex = current.messages.findIndex((message) => message._id === throughId);
+    if (throughIndex < 0) return;
+    const timestamp = readAt || new Date().toISOString();
+    set((state) => ({
+      messages: state.messages.map((message, index) => (
+        index <= throughIndex && message.senderId === myId && message.receiverId === userId && !message.readAt
+          ? { ...message, readAt: timestamp }
+          : message
+      )),
+    }));
+  },
+
   setSelectedUser: (selectedUser) => {
     if (get().selectedUser?._id === selectedUser?._id) return;
     messagesRequest++;

@@ -184,7 +184,10 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .message-item.sent { align-items: flex-end; }
 .message-bubble { max-width: min(78%, 560px); border-radius: 17px 17px 17px 4px; background: var(--surface); border: 1px solid var(--line); padding: 11px 15px; font-size: 14px; overflow-wrap: anywhere; }
 .sent .message-bubble { border-radius: 17px 17px 4px 17px; background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-.message-item time { padding: 0 3px; font-size: 10px; color: var(--muted); }
+.message-meta { display: flex; align-items: center; gap: 4px; padding: 0 3px; }
+.message-item time { font-size: 10px; color: var(--muted); }
+.message-receipt { display: inline-flex; align-items: center; color: var(--muted); line-height: 1; }
+.message-receipt.is-read { color: var(--accent); }
 .stream-empty { margin: auto; color: var(--muted); font-size: 14px; text-align: center; }
 .composer { padding: 14px 20px 20px; border-top: 1px solid var(--line); background: var(--surface); }
 .composer-form { display: flex; align-items: center; gap: 8px; padding: 5px; border: 1px solid var(--line); border-radius: 14px; background: var(--canvas); }
