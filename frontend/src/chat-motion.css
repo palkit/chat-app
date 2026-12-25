@@ -216,6 +216,22 @@
   text-transform: uppercase;
   animation: history-loader-in .24s ease both;
 }
+.message-date-divider {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  margin: 2px 0 -3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.message-date-divider span {
+  padding: 5px 10px;
+  border: 1px solid color-mix(in oklab, var(--line) 72%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+}
 .new-messages-divider::before,
 .new-messages-divider::after {
   height: 1px;

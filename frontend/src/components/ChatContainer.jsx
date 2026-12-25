@@ -8,6 +8,29 @@ import ChatHeader from "./ChatHeader";
 import MessageInput from "./MessageInput";
 import MessageSkeleton from "./skeletons/MessageSkeleton";
 
+function getMessageDateKey(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  const pad = (part) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function formatMessageDateLabel(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const today = new Date();
+  const dateDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const todayDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const daysAgo = Math.round((todayDay - dateDay) / 86_400_000);
+  if (daysAgo === 0) return "Today";
+  if (daysAgo === 1) return "Yesterday";
+  return date.toLocaleDateString(undefined, {
+    month: "long",
+    day: "numeric",
+    ...(date.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }),
+  });
+}
+
 function PhotoViewer({ images, startIndex, onClose }) {
   const dialog = useRef(null);
   const [activeIndex, setActiveIndex] = useState(startIndex);
@@ -228,14 +251,20 @@ const ChatContainer = () => {
           {isLoadingOlderMessages ? <div className="message-history-loading" role="status"><LoaderCircle size={16} className="animate-spin" /> Loading earlier messages</div>
             : hasMoreMessages && <button type="button" className="message-history-more" onClick={loadOlderMessages}>Load earlier messages</button>}
           {messages.length === 0 && <p className="stream-empty">Start the conversation with a message.</p>}
-          {displayRows.map(row => {
+          {displayRows.map((row, rowIndex) => {
             const message = row.type === "photo-grid" ? row.messages[0] : row.message;
             const lastMessage = row.type === "photo-grid" ? row.messages[row.messages.length - 1] : message;
+            const previousRow = displayRows[rowIndex - 1];
+            const previousMessage = previousRow?.type === "photo-grid" ? previousRow.messages[0] : previousRow?.message;
+            const dateKey = getMessageDateKey(message.createdAt);
+            const previousDateKey = previousMessage ? getMessageDateKey(previousMessage.createdAt) : null;
+            const showDateDivider = dateKey && dateKey !== previousDateKey;
             const sent = message.senderId === authUser?._id;
             const isUnreadStart = row.type === "photo-grid"
               ? row.messages.some((item) => item._id === newMessagesStartId)
               : message._id === newMessagesStartId;
             return <Fragment key={row.type === "photo-grid" ? row.id : message._id}>
+              {showDateDivider && <div className="message-date-divider"><span>{formatMessageDateLabel(message.createdAt)}</span></div>}
               {isUnreadStart && <div className="new-messages-divider" data-unread-start={newMessagesStartId}><span>New messages</span></div>}
               <div data-message-id={message._id} className={`message-item ${sent ? "sent" : "received"}`}>
                 {row.type === "photo-grid" ? <div className="message-photo-grid">
