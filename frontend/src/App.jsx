@@ -15,8 +15,6 @@ import { useEffect } from "react";
 import BrandMark from "./components/BrandMark";
 import { Toaster } from "react-hot-toast";
 
-const PRESENCE_IDLE_DELAY_MS = 10_000;
-
 const App = () => {
   const { authUser, checkAuth, isCheckingAuth } = useAuthStore();
   const socket = useAuthStore(state => state.socket);
@@ -29,52 +27,6 @@ const App = () => {
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
-
-  useEffect(() => {
-    if (!authUser) return;
-    let inactiveTimer = null;
-
-    const clearInactiveTimer = () => {
-      if (inactiveTimer !== null) {
-        window.clearTimeout(inactiveTimer);
-        inactiveTimer = null;
-      }
-    };
-
-    const scheduleDisconnect = () => {
-      if (inactiveTimer !== null) return;
-      useAuthStore.getState().socket?.emit("presence:inactive");
-      inactiveTimer = window.setTimeout(() => {
-        inactiveTimer = null;
-        if (document.visibilityState !== "visible" || !document.hasFocus()) {
-          useAuthStore.getState().disconnectSocket();
-        }
-      }, PRESENCE_IDLE_DELAY_MS);
-    };
-
-    const reconnectIfActive = () => {
-      if (document.visibilityState !== "visible" || !document.hasFocus()) {
-        scheduleDisconnect();
-        return;
-      }
-      clearInactiveTimer();
-      const authStore = useAuthStore.getState();
-      if (authStore.socket?.connected) authStore.socket.emit("presence:active");
-      authStore.connectSocket();
-    };
-
-    document.addEventListener("visibilitychange", reconnectIfActive);
-    window.addEventListener("blur", scheduleDisconnect);
-    window.addEventListener("focus", reconnectIfActive);
-    reconnectIfActive();
-
-    return () => {
-      clearInactiveTimer();
-      document.removeEventListener("visibilitychange", reconnectIfActive);
-      window.removeEventListener("blur", scheduleDisconnect);
-      window.removeEventListener("focus", reconnectIfActive);
-    };
-  }, [authUser?._id]);
 
   useEffect(() => {
     if (!authUser) reset();
