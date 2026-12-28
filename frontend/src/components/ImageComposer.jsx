@@ -143,16 +143,20 @@ const ImageComposer = ({ images, caption, onCaptionChange, busy, onAddMore, onRe
       for (const image of images) {
         const edit = { ...EMPTY_EDIT, ...edits[image.id] };
         const size = dimensions[image.id];
-        const ratio = (edit.aspect === "original" || edit.aspect === "free") && size ? size.width / size.height : Number(edit.aspect === "original" ? 1 : edit.aspect);
+        const keepFullImage = edit.aspect === "original" && edit.zoom === 1 && edit.panX === 0 && edit.panY === 0;
+        const ratio = (edit.aspect === "original" || edit.aspect === "free") && size
+          ? size.width / size.height
+          : Number(edit.aspect === "original" ? 1 : edit.aspect);
+        const output = keepFullImage ? image.src : await cropImageForUpload(image.src, {
+          aspectRatio: ratio,
+          zoom: edit.zoom,
+          panX: edit.panX,
+          panY: edit.panY,
+          ...(edit.aspect === "free" ? { freeRect: edit.freeRect } : {}),
+        });
         prepared.push({
           id: image.id,
-          image: await cropImageForUpload(image.src, {
-            aspectRatio: ratio,
-            zoom: edit.zoom,
-            panX: edit.panX,
-            panY: edit.panY,
-            ...(edit.aspect === "free" ? { freeRect: edit.freeRect } : {}),
-          }),
+          image: output,
         });
       }
       const sent = await onSend(prepared);
