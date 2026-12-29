@@ -9,3 +9,5 @@ dist/
 backend/backup
 frontend/backup
 backend/src/seed/
+/docs
+/backend/ARCHITECTURE.md
