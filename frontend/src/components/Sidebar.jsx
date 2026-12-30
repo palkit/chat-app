@@ -5,6 +5,7 @@ import SidebarSkeleton from "./skeletons/SidebarSkeleton";
 import SidebarEmpty from "./SidebarEmpty";
 import { Image, MessageSquarePlus, Search } from "lucide-react";
 import PersonAvatar from "./PersonAvatar";
+import { firstName } from "../lib/utils";
 
 const Sidebar = ({ onNewChat }) => {
   const { getUsers, users, selectedUser, setSelectedUser, usersLoadState } = useChatStore();
@@ -48,7 +49,7 @@ const Sidebar = ({ onNewChat }) => {
               <PersonAvatar person={user} online={Boolean(online)} />
               <span className="conversation-info">
                 <span className="conversation-line">
-                  <strong>{user.fullName}</strong>
+                  <strong>{firstName(user.fullName)}</strong>
                   {date && <time>{date.toDateString() === new Date().toDateString()
                     ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
                     : date.toLocaleDateString([], { month: "short", day: "numeric" })}</time>}

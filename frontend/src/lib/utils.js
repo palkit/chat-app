@@ -5,3 +5,7 @@ export function formatMessageTime(date) {
     hour12: false,
   });
 }
+
+export function firstName(fullName) {
+  return fullName?.trim().split(/\s+/)[0] || "";
+}

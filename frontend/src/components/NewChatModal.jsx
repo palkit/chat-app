@@ -3,6 +3,7 @@ import { Search, X } from "lucide-react";
 import { axiosInstance } from "../lib/axios";
 import { useChatStore } from "../store/useChatStore";
 import toast from "react-hot-toast";
+import { firstName } from "../lib/utils";
 
 const NewChatModal = ({ onClose }) => {
   const [email, setEmail] = useState("");
@@ -62,7 +63,7 @@ const NewChatModal = ({ onClose }) => {
             onClick={() => { setSelectedUser(result); onClose(); }}>
             <img className="size-12 rounded-full object-cover" src={result.profilePic || "/avatar.png"} alt="" />
             <span className="min-w-0">
-              <span className="block font-medium">{result.fullName}</span>
+              <span className="block font-medium">{firstName(result.fullName)}</span>
               <span className="block truncate text-sm opacity-65">{result.email}</span>
             </span>
           </button>
